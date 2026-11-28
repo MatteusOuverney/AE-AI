@@ -8,11 +8,22 @@ class CSVExtractor:
     def __init__(self, file_path):
         self.file_path = Path(file_path)
 
-    def read(self):
+    def read(self, *, as_text: bool = False):
+        """Lê o CSV, opcionalmente preservando o texto original de cada campo."""
         if not self.file_path.is_file():
             raise FileNotFoundError(self.file_path)
 
-        return pd.read_csv(self.file_path, sep=",", encoding="utf-8-sig")
+        frame = pd.read_csv(
+            self.file_path,
+            sep=",",
+            encoding="utf-8-sig",
+            dtype=str if as_text else None,
+            keep_default_na=not as_text,
+            skip_blank_lines=not as_text,
+        )
+        if as_text and not isinstance(frame.index, pd.RangeIndex):
+            raise pd.errors.ParserError("O CSV contém uma linha com mais campos do que o cabeçalho.")
+        return frame
 
     # Bloco principal
 
