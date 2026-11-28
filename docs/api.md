@@ -16,8 +16,9 @@ Base local `http://127.0.0.1:8000/api/v1`. O FastAPI serve a documentação inte
 | GET | `/results` | Notas gerais no recorte selecionado |
 | GET | `/results/{student_id}/{assessment_id}` | Nota geral e detalhes por tópico |
 | GET | `/filters` | Opções compatíveis com as demais seleções |
+| GET | `/analytics` | Indicadores, distribuição, evolução, mapa de calor e dificuldades |
 
-Listas de recursos e resultados aceitam `limit` (1 a 200, padrão 100) e `offset` (a partir de zero). Os resultados e filtros aceitam `period`, `subject_id`, `class_id`, `student_id`, `assessment_id` e `topic_id`. Com filtro por tópico, os resultados gerais são limitados às avaliações daquele aluno em que o tópico aparece.
+Listas de recursos e resultados aceitam `limit` (1 a 200, padrão 100) e `offset` (a partir de zero). Os resultados, filtros e indicadores aceitam `period`, `subject_id`, `class_id`, `student_id`, `assessment_id` e `topic_id`. Com filtro por tópico, os resultados gerais são limitados às avaliações daquele aluno em que o tópico aparece. O parâmetro `threshold` dos indicadores define o corte de dificuldade entre 0 e 100, com padrão 60.
 
 Uma requisição passa pelo schema Pydantic e pela rota, que usa uma sessão SQLAlchemy para consultar o MySQL. A resposta serializa os campos previstos no OpenAPI. Entradas inválidas retornam 422, recursos ausentes retornam 404, conflitos de cadastro retornam 409 e indisponibilidade do MySQL retorna 503.
 
@@ -28,6 +29,7 @@ $base = 'http://127.0.0.1:8000/api/v1'
 Invoke-RestMethod "$base/health"
 Invoke-RestMethod "$base/results?period=2026.2&limit=5"
 Invoke-RestMethod "$base/filters"
+Invoke-RestMethod "$base/analytics?period=2026.2&threshold=65"
 
 $id = "DEMO-$([guid]::NewGuid().ToString('N'))"
 $student = @{ id = $id; name = 'Cadastro de demonstração' } | ConvertTo-Json

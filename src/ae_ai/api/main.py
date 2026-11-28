@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import InterfaceError, OperationalError, SQLAlchemyError
 
 from ae_ai.api.routes.academic import router
+from ae_ai.api.routes.analytics import router as analytics_router
 from ae_ai.database.config import DatabaseConfigurationError
 from ae_ai.services.students import StudentConflict, StudentNotFound
 
@@ -21,6 +22,7 @@ def create_app(frontend: Path = FRONTEND_DIRECTORY) -> FastAPI:
         description="API local de análise de desempenho acadêmico.",
     )
     app.include_router(router, prefix="/api/v1")
+    app.include_router(analytics_router, prefix="/api/v1")
     app.mount("/static", StaticFiles(directory=frontend, check_dir=False), name="static")
 
     @app.get("/", include_in_schema=False)
