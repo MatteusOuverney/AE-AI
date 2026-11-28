@@ -2,12 +2,15 @@
 
 from datetime import date
 from decimal import Decimal
+import json
 from pathlib import Path
+import sys
 
 import pandas as pd
 import pytest
 
 from ae_ai.etl.extract import CSVExtractor
+from ae_ai.etl.load import main as import_csv
 from ae_ai.etl.transform import InvalidCSVStructure, transform
 
 
@@ -181,3 +184,28 @@ def test_extract_rejects_extra_fields_in_data(tmp_path):
 
     with pytest.raises(pd.errors.ParserError, match="mais campos"):
         CSVExtractor(path).read(as_text=True)
+
+
+def test_import_reports_empty_csv_without_connecting(tmp_path, monkeypatch):
+    source = tmp_path / "empty.csv"
+    source.touch()
+    report = tmp_path / "processed" / "report.json"
+    monkeypatch.setattr(sys, "argv", ["load", "--source", str(source), "--report", str(report)])
+
+    with pytest.raises(SystemExit) as stopped:
+        import_csv()
+
+    assert stopped.value.code == 2
+    assert json.loads(report.read_text(encoding="utf-8"))["error"]
+    assert list(report.parent.iterdir()) == [report]
+
+
+def test_import_protects_original_csv_as_report_target(tmp_path, monkeypatch):
+    source = tmp_path / "other.csv"
+    monkeypatch.setattr(sys, "argv", ["load", "--source", str(source), "--report", str(DATASET)])
+
+    with pytest.raises(SystemExit) as stopped:
+        import_csv()
+
+    assert stopped.value.code == 2
+    assert CSVExtractor(DATASET).read().shape == (1440, 16)

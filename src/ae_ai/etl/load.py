@@ -4,6 +4,7 @@ import argparse
 from dataclasses import asdict, dataclass
 import json
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import pandas as pd
 from sqlalchemy import Connection, Engine, Table, insert, select, text, tuple_
@@ -118,7 +119,15 @@ def load_records(engine: Engine, records: pd.DataFrame) -> LoadReport:
 
 def _write_report(path: Path, report: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    content = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+    file = NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False)
+    temporary = Path(file.name)
+    try:
+        with file:
+            file.write(content)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def main() -> int:
@@ -127,11 +136,12 @@ def main() -> int:
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT, help="Caminho do relatório JSON.")
     parser.add_argument("--allow-rejected", action="store_true", help="Importa as linhas válidas mesmo se houver rejeições.")
     args = parser.parse_args()
-    if args.source.resolve() == args.report.resolve():
-        parser.exit(2, "O relatório deve ser gravado em um caminho diferente do CSV.\n")
+    destination = args.report.resolve()
+    if destination == args.source.resolve() or destination.is_relative_to(DEFAULT_SOURCE.parent.resolve()):
+        parser.exit(2, "O relatório deve ser gravado fora dos arquivos brutos.\n")
     try:
         result = transform(CSVExtractor(args.source).read(as_text=True))
-    except (InvalidCSVStructure, pd.errors.ParserError, UnicodeError, OSError) as error:
+    except (InvalidCSVStructure, pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeError, OSError) as error:
         _write_report(args.report, {"error": str(error)})
         parser.exit(2, f"Falha ao ler o CSV. Consulte {args.report}.\n")
 
