@@ -147,7 +147,7 @@ def analytics_report(
         "heatmap": [
             {"class_id": class_id, "class_label": f"{class_label} · {subject}", "topic_id": topic_id,
              "topic_label": topic_label, "average": _display_percentage(_weighted_percentage(earned, maximum)),
-             "count": count}
+             "count": count, "below_threshold": _is_critical(earned, maximum, threshold)}
             for class_id, class_label, subject, topic_id, topic_label, earned, maximum, count in session.execute(heatmap)
         ],
     }

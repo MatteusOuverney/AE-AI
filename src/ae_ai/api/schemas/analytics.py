@@ -42,6 +42,7 @@ class HeatmapMetric(BaseModel):
     topic_label: str
     average: float
     count: int
+    below_threshold: bool
 
 
 class AnalyticsReport(BaseModel):

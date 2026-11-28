@@ -12,7 +12,7 @@ Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/analytics?period=2026.2&threshol
 | --- | --- |
 | `summary` | Contagens distintas de alunos, ofertas de turma e avaliações, quantidade de resultados gerais e média dos percentuais gerais. Cada percentual é `100 × nota geral / máximo da avaliação`. |
 | `students`, `classes`, `subjects` | Média aritmética dos percentuais gerais agrupados por aluno, oferta de turma ou disciplina. Cada resultado tem o mesmo peso dentro do grupo. |
-| `topics`, `heatmap` | `100 × soma dos pontos obtidos / soma dos pontos possíveis`, por tópico ou por célula oferta × tópico. O máximo corresponde ao tópico na avaliação em que foi aplicado. |
+| `topics`, `heatmap` | `100 × soma dos pontos obtidos / soma dos pontos possíveis`, por tópico ou por célula oferta × tópico. O máximo corresponde ao tópico na avaliação em que foi aplicado. Cada célula indica se o valor está abaixo do limiar antes do arredondamento. |
 | `critical_students`, `critical_topics` | Grupos com aproveitamento estritamente abaixo do limiar, avaliados antes do arredondamento de exibição. |
 | `distribution` | Contagem de resultados gerais nas faixas `[0, 20)`, `[20, 40)`, `[40, 60)`, `[60, 80)` e `[80, 100]`. |
 | `evolution` | Média dos percentuais gerais de cada avaliação, ordenada pela data. Avaliações na mesma data continuam identificadas individualmente. |

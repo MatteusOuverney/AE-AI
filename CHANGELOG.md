@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## Em desenvolvimento
+
+- MySQL 8.4 em Docker Compose, nove tabelas relacionais e carga transacional com reimportação idempotente.
+- API REST, filtros combináveis e cadastros sem vínculo acadêmico com operações de criação, atualização e exclusão.
+- Indicadores acadêmicos, dashboard interativo, consultas SQL e testes do fluxo.
+
 ## 0.1.0 — 2026-11-27
 
 - Validação da estrutura, dos campos e dos vínculos acadêmicos do CSV.

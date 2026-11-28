@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Painel de desempenho acadêmico do AE-AI.">
+  <title>AE-AI | Desempenho acadêmico</title>
+  <link rel="icon" href="/static/assets/ae-ai.png" type="image/png">
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script src="/static/assets/vendor/chart.umd.js" defer></script>
+  <script src="/static/js/dashboard.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#principal">Ir para o conteúdo</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="AE-AI, página inicial">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><strong>AE-AI</strong><small>Adaptive Education AI</small></span>
+      </a>
+      <nav aria-label="Seções do painel">
+        <a href="#visao-geral">Visão geral</a>
+        <a href="#dificuldades">Dificuldades</a>
+        <a href="#resultados">Resultados</a>
+      </nav>
+      <a class="api-link" href="/docs">Documentação da API <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main class="container" id="principal">
+    <section class="intro" id="visao-geral" aria-labelledby="titulo">
+      <div>
+        <h1 id="titulo">Desempenho acadêmico</h1>
+        <p>Compare resultados e identifique os tópicos em que os alunos mais precisam de apoio.</p>
+      </div>
+      <span class="dataset-label"><i aria-hidden="true"></i> Dados acadêmicos simulados</span>
+    </section>
+
+    <section class="panel filter-panel" aria-labelledby="filtros">
+      <form id="filters">
+        <div class="filter-heading">
+          <h2 id="filtros">Filtros de análise</h2>
+          <button class="quiet-button" type="reset">Limpar filtros</button>
+        </div>
+        <div class="filter-fields">
+          <label>Período letivo<select name="period"><option value="">Todos</option></select></label>
+          <label>Disciplina<select name="subject_id"><option value="">Todas</option></select></label>
+          <label>Turma<select name="class_id"><option value="">Todas</option></select></label>
+          <label>Aluno<select name="student_id"><option value="">Todos</option></select></label>
+          <label>Avaliação<select name="assessment_id"><option value="">Todas</option></select></label>
+          <label>Tópico<select name="topic_id"><option value="">Todos</option></select></label>
+          <label>Limiar crítico (%)
+            <input name="threshold" type="number" step="any" min="0" max="100" value="60"
+                   aria-describedby="threshold-help">
+          </label>
+        </div>
+        <span id="threshold-help" class="sr-only">Valores abaixo desse percentual são considerados críticos.</span>
+      </form>
+    </section>
+    <div class="dashboard-status" id="dashboard-status" role="status" aria-live="polite">
+      <span id="status-text">Carregando o painel…</span>
+      <button id="retry" type="button" class="quiet-button" hidden>Tentar novamente</button>
+    </div>
+
+    <div id="dashboard" aria-busy="true" hidden>
+      <section class="kpis" aria-label="Indicadores gerais">
+        <article class="kpi kpi-highlight"><h2>Desempenho médio</h2><strong id="average">—</strong><p id="result-count"></p></article>
+        <article class="kpi"><h2>Alunos</h2><strong id="student-count">—</strong><p>Com resultados no recorte</p></article>
+        <article class="kpi"><h2>Turmas</h2><strong id="class-count">—</strong><p>Turmas por disciplina</p></article>
+        <article class="kpi"><h2>Avaliações</h2><strong id="assessment-count">—</strong><p>Com resultados no recorte</p></article>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="tendencias">
+        <div class="section-heading"><h2 id="tendencias">Tendências de desempenho</h2></div>
+        <div class="chart-grid">
+          <article class="panel chart-panel">
+            <h3>Evolução nas avaliações</h3>
+            <p>Média de aproveitamento em ordem cronológica.</p>
+            <div class="chart-frame"><canvas id="evolution-chart" role="img" aria-label="Gráfico de evolução nas avaliações"></canvas></div>
+            <p class="chart-message" hidden></p>
+            <details><summary>Ver valores do gráfico</summary><ol id="evolution-values" class="value-list"></ol></details>
+          </article>
+          <article class="panel chart-panel">
+            <h3>Distribuição de notas</h3>
+            <p>Quantidade de resultados por faixa de aproveitamento.</p>
+            <div class="chart-frame"><canvas id="distribution-chart" role="img" aria-label="Gráfico da distribuição de notas"></canvas></div>
+            <p class="chart-message" hidden></p>
+            <details><summary>Ver valores do gráfico</summary><ol id="distribution-values" class="value-list"></ol></details>
+          </article>
+          <article class="panel chart-panel">
+            <h3>Aproveitamento por disciplina</h3>
+            <div class="chart-frame"><canvas id="subject-chart" role="img" aria-label="Gráfico de aproveitamento por disciplina"></canvas></div>
+            <p class="chart-message" hidden></p>
+            <details><summary>Ver valores do gráfico</summary><ol id="subject-values" class="value-list"></ol></details>
+          </article>
+          <article class="panel chart-panel">
+            <h3>Comparação entre turmas</h3>
+            <div class="chart-frame"><canvas id="class-chart" role="img" aria-label="Gráfico de comparação entre turmas"></canvas></div>
+            <p class="chart-message" hidden></p>
+            <details><summary>Ver valores do gráfico</summary><ol id="class-values" class="value-list"></ol></details>
+          </article>
+        </div>
+      </section>
+
+      <section class="dashboard-section" id="dificuldades" aria-labelledby="dificuldades-titulo">
+        <div class="section-heading">
+          <h2 id="dificuldades-titulo">Dificuldades acadêmicas</h2>
+          <span class="threshold-label" id="threshold-label"></span>
+        </div>
+        <div class="difficulty-grid">
+          <article class="panel data-panel">
+            <h3>Tópicos críticos</h3><p>Ordenados do menor para o maior aproveitamento.</p>
+            <p id="critical-empty" class="panel-message" hidden></p>
+            <ol class="critical-list" id="critical-topics"></ol>
+          </article>
+          <article class="panel data-panel">
+            <h3>Mapa de calor de dificuldades</h3><p>Aproveitamento por tópico e turma.</p>
+            <div class="heatmap-key" aria-label="Legenda do mapa de calor">
+              <span><i class="heat-swatch heat-low" aria-hidden="true"></i> Abaixo do limiar</span>
+              <span><i class="heat-swatch heat-ok" aria-hidden="true"></i> No limiar ou acima</span>
+              <span><i class="heat-swatch heat-missing" aria-hidden="true"></i> Sem resultado</span>
+            </div>
+            <p id="heatmap-empty" class="panel-message" hidden></p>
+            <div class="table-scroll" id="heatmap-scroll" tabindex="0" role="region" aria-label="Mapa de calor, tabela rolável">
+              <table id="heatmap"><caption class="sr-only">Aproveitamento por tópico e turma</caption><thead></thead><tbody></tbody></table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="dashboard-section" id="resultados" aria-labelledby="resultados-titulo">
+        <div class="section-heading"><h2 id="resultados-titulo">Resultados detalhados</h2></div>
+        <div class="results-grid">
+          <article class="panel data-panel">
+            <h3>Análise por aluno</h3><p>Alunos abaixo do limiar aparecem com destaque.</p>
+            <p id="students-empty" class="panel-message" hidden></p>
+            <div class="table-scroll results-scroll" id="students-scroll" tabindex="0" role="region" aria-label="Resultados por aluno, tabela rolável">
+              <table><caption class="sr-only">Análise por aluno</caption><thead><tr><th scope="col">Aluno</th><th scope="col">Avaliações</th><th scope="col">Média</th></tr></thead><tbody id="student-rows"></tbody></table>
+            </div>
+          </article>
+          <article class="panel data-panel">
+            <h3>Aproveitamento por tópico</h3><p>Resultados e percentual médio em cada tópico.</p>
+            <p id="topics-empty" class="panel-message" hidden></p>
+            <div class="table-scroll results-scroll" id="topics-scroll" tabindex="0" role="region" aria-label="Resultados por tópico, tabela rolável">
+              <table><caption class="sr-only">Aproveitamento por tópico</caption><thead><tr><th scope="col">Tópico</th><th scope="col">Resultados</th><th scope="col">Média</th></tr></thead><tbody id="topic-rows"></tbody></table>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
