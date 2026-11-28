@@ -91,7 +91,7 @@ def analytics_report(
     subjects = _general_group_query(scope, Subject.id, Subject.name).join(
         Subject, Subject.id == Assessment.subject_id,
     )
-    distribution = dict(session.execute(_distribution_query(scope)).tuples().all())
+    distribution = {band: count for band, count in session.execute(_distribution_query(scope))}
     evolution = _general_group_query(
         scope, Assessment.id, Assessment.label, Assessment.held_on, ClassOffering.label, Subject.name,
     ).join(Subject, Subject.id == Assessment.subject_id).order_by(Assessment.held_on, Assessment.id)

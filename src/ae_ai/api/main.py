@@ -8,6 +8,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import InterfaceError, OperationalError, SQLAlchemyError
 
+from ae_ai import __version__
 from ae_ai.api.routes.academic import router
 from ae_ai.api.routes.analytics import router as analytics_router
 from ae_ai.database.config import DatabaseConfigurationError
@@ -19,6 +20,7 @@ FRONTEND_DIRECTORY = Path(__file__).resolve().parents[3] / "frontend"
 def create_app(frontend: Path = FRONTEND_DIRECTORY) -> FastAPI:
     app = FastAPI(
         title="AE-AI",
+        version=__version__,
         description="API local de análise de desempenho acadêmico.",
     )
     app.include_router(router, prefix="/api/v1")

@@ -1,5 +1,7 @@
 # AE-AI · Adaptive Education AI
 
+Versão local 1.0.0.
+
 Aplicação local para professores explorarem o desempenho acadêmico. O dashboard cruza resultados de alunos, turmas, disciplinas, avaliações e tópicos para mostrar onde o aproveitamento observado é menor.
 
 ```text
@@ -16,7 +18,8 @@ Pré-requisitos: Python 3.13, Git e um Docker Desktop em execução com contêin
 Na raiz do repositório, use PowerShell:
 
 ```powershell
-py -3.13 -m venv .venv
+python --version
+python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e .
 Copy-Item .env.example .env
 ```
@@ -44,6 +47,10 @@ Altere `--port` no Uvicorn se necessário e use a mesma porta no navegador. Para
 O extrator preserva o arquivo bruto. O transformador verifica estrutura, valores obrigatórios, relação entre entidades e coerência das notas. A importação grava um relatório em `data/processed/import-report.json`, com a posição dos registros rejeitados e os respectivos motivos. Por padrão, qualquer rejeição interrompe a carga. Use `--allow-rejected` para importar as linhas que passaram em todas as regras. Para outro CSV do mesmo formato, informe `--source`.
 
 A nota geral de cada aluno e avaliação participa uma vez de cada agregação. O aproveitamento por tópico pondera as notas máximas. O corte inicial de dificuldade é 60%, e a API aceita outro corte por requisição. No dashboard, selecione uma disciplina e uma turma para reduzir as opções de aluno e investigar os tópicos com menor aproveitamento.
+
+No CSV de referência, o dashboard mostra 30 alunos, 8 ofertas de turma, 24 avaliações e média geral de 69,04%. A importação registra 360 resultados gerais e 1.440 resultados por tópico. Ao importar o mesmo arquivo novamente, nenhuma linha adicional é inserida.
+
+![Dashboard AE-AI com os indicadores do conjunto de dados de referência](docs/dashboard.jpg)
 
 ## Testes
 

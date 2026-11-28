@@ -44,7 +44,7 @@ O teste exige um schema vazio, um nome `ae_ai_test` ou `ae_ai_test_<sufixo>` e u
 
 ```powershell
 $env:AE_AI_TEST_DATABASE = 'ae_ai_test'
-.\.venv\Scripts\python.exe -m pytest -m integration -q tests/test_mysql_integration.py
+.\.venv\Scripts\python.exe -m pytest -m integration -q
 ```
 
 Para executar apenas o exercício de escrita, acrescente `-k controlled_crud_sql`. O teste lê e executa o arquivo SQL, verifica a atualização e confirma que a exclusão e a reversão deixam zero linhas para o identificador de demonstração. Com `AE_AI_TEST_DATABASE` ausente, esses testes são explicitamente pulados.
